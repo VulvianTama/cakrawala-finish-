@@ -1,0 +1,44 @@
+info:
+  name: Create Student Account
+  type: http
+  seq: 5
+  tags:
+    - users
+
+http:
+  method: POST
+  url: "{{baseUrl}}/students"
+  headers:
+    - name: Content-Type
+      value: application/json
+      enabled: true
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "full_name": "Sinta Maharani",
+        "nis_nip": "22041",
+        "class_name": "XII RPL 1",
+        "password": "password123"
+      }
+  auth:
+    type: bearer
+    token: "{{teacherToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Creates a single student account (popup "Tambah Siswa" on /admin/students). Teacher only.
+  `username` is optional: when omitted, `nis_nip` (the student number) is used as the username. Returns 409 when the username already exists. Password minimum 6 characters; the student changes it after first login.

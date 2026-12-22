@@ -1,0 +1,40 @@
+info:
+  name: Upload Storage File
+  type: http
+  seq: 1
+  tags:
+    - storage
+
+http:
+  method: POST
+  url: "{{baseUrl}}/storage/upload"
+  headers:
+    - name: Content-Type
+      value: multipart/form-data
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value: "evidence.mp4"
+      - name: folder
+        value: "attendances"
+  auth:
+    type: bearer
+    token: "{{studentToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Uploads a file to object storage and returns its `key` for use in domain actions (attendance media, absence evidence, acceptance proof, letter templates, signatures).
+  Allowed `folder` values: `attendances` (default for students), `absences`, `acceptance`, `template_letters` (default for teachers, `.docx` only), `request_letters`, `signatures` (`.png` only). Maximum upload size 35 MB. Domain endpoints re-validate the referenced key (prefix, extension, size, and MP4 duration) before attaching it.

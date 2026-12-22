@@ -1,0 +1,53 @@
+info:
+  name: Submit Attendance
+  type: http
+  seq: 1
+  tags:
+    - attendances
+
+http:
+  method: POST
+  url: "{{baseUrl}}/attendances"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "latitude": -6.917464,
+        "longitude": 107.619123,
+        "file_key": "attendances/018d-evidence.mp4"
+      }
+  auth:
+    type: bearer
+    token: "{{studentToken}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = res.getBody();
+        if (body && body.id) {
+          bru.setVar("attendanceId", body.id);
+        }
+    - type: tests
+      code: |-
+        test("should record presence with 201 status", function() {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody().status).to.equal("present");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Submits one attendance record per student per business date while group status is `accept`.
+  Frontend obtains GPS only after the student confirms readiness to submit, then sends GPS and photo/video key. Backend supplies date and timestamp using `APP_TIMEZONE="Asia/Jakarta"`; never send client time.
+  Photos: `.png` or `.jpg`, maximum 10 MB. Video: `.mp4` only, maximum 35 MB and 10 seconds. Video is recommended. Assigned mentor is not notified for each attendance submission.
+  The server re-validates the referenced object before recording: it must exist under `attendances/`, match the type/size limits above, and MP4 duration is probed server-side (max 10 seconds). Upload the file first via `POST /storage/upload` with `folder=attendances`.

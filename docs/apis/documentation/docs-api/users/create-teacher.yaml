@@ -1,0 +1,43 @@
+info:
+  name: Create Teacher Account
+  type: http
+  seq: 6
+  tags:
+    - users
+
+http:
+  method: POST
+  url: "{{baseUrl}}/teachers"
+  headers:
+    - name: Content-Type
+      value: application/json
+      enabled: true
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "full_name": "Budi Santoso",
+        "nis_nip": "19850312",
+        "password": "password123"
+      }
+  auth:
+    type: bearer
+    token: "{{teacherToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Creates a single teacher account. Teacher only.
+  `username` is optional: when omitted, `nis_nip` (the teacher number) is used as the username. Returns 409 when the username already exists. Password minimum 6 characters.

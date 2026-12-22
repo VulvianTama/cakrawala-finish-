@@ -1,0 +1,46 @@
+info:
+  name: Update Absence (Within 1 Hour)
+  type: http
+  seq: 3
+  tags:
+    - attendances
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/attendances/:id"
+  params:
+    - name: id
+      value: "{{absenceId}}"
+      type: path
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "notes": "Revisi keterangan: saya izin tidak hadir karena mengikuti seleksi beasiswa tingkat provinsi.",
+        "document_key": "absences/018d-surat-izin-revisi.pdf"
+      }
+  auth:
+    type: bearer
+    token: "{{studentToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Updates a record in the shared attendances table.
+  Students: only their own absence records (`sick`/`permission`), only within 1 hour of backend creation; reason must stay at least 30 characters.
+  Teachers: may correct any record at any time for administration — absence fields (reason type/text, evidence, end_date) and, for present records, replacement evidence file and correction note. Evidence keys are re-validated server-side (prefix attendances/ for present media, absences/ for absence evidence).

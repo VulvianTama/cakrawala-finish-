@@ -1,0 +1,35 @@
+info:
+  name: Get Storage File Access URL
+  type: http
+  seq: 3
+  tags:
+    - storage
+
+http:
+  method: GET
+  url: "{{baseUrl}}/storage/:key"
+  params:
+    - name: key
+      value: "attendances/018d-evidence.mp4"
+      type: path
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{teacherToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Returns a short-lived signed URL (and public URL when configured) for a stored object. Teachers may access any object. Students may only access objects under `attendances/`, `absences/`, `acceptance/`, and `request_letters/`; other prefixes return 403.

@@ -1,0 +1,44 @@
+info:
+  name: End PKL (Assigned Mentor)
+  type: http
+  seq: 10
+  tags:
+    - groups
+
+http:
+  method: POST
+  url: "{{baseUrl}}/groups/:id/end"
+  params:
+    - name: id
+      value: "{{groupId}}"
+      type: path
+  headers:
+    - name: Content-Type
+      value: application/json
+      enabled: true
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "notes": "PKL selesai sesuai jadwal"
+      }
+  auth:
+    type: bearer
+    token: "{{teacherToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Ends an accepted PKL (`accept` -> `ended`). Only the group's assigned mentor may call this; other teachers receive 403. The transition is terminal: history (members, office, documents, attendance, absence) is preserved and student access becomes read-only. There is no reopen action and no generic status endpoint.

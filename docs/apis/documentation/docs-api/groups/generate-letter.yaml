@@ -1,0 +1,48 @@
+info:
+  name: Generate and Sign Request Letter
+  type: http
+  seq: 7
+  tags:
+    - groups
+    - letters
+
+http:
+  method: POST
+  url: "{{baseUrl}}/groups/:id/letters/generate"
+  params:
+    - name: id
+      value: "{{groupId}}"
+      type: path
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "template_type": "letter.template",
+        "signature_type": "qr_code",
+        "signature_data": "{{signedSignaturePngDataUri}}"
+      }
+  auth:
+    type: bearer
+    token: "{{teacherToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Teacher selects a DOCX template from settings, adds a drawn signature or uploads a signed PNG/QR image, previews, and sends the generated letter.
+  Successful send attaches the letter, transitions the group from `requesting` to `applying`, and notifies the group that company approval is being requested. In `applying`, students wait for the company response; teachers do not manually change status.
+  Template resolution: the `template_type` settings row (`letter.template`) may carry `content.file_key` pointing to a `.docx` under `template_letters/`; when set, that DOCX is rendered with the group/office/member data and stored under `request_letters/`. When no `file_key` is configured, the built-in letter layout is generated instead. `signature_data` is a base64 PNG (drawn canvas or uploaded PNG/QR signature).

@@ -1,0 +1,50 @@
+info:
+  name: Dashboard Statistics
+  type: http
+  seq: 1
+  tags:
+    - dashboard
+
+http:
+  method: GET
+  url: "{{baseUrl}}/dashboard/stats"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{teacherToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Teacher-only aggregates for the /admin dashboard: counts per group status (`requesting`, `applying`, `accept`, `ended`), total students in accepted groups, today's present count and expected count (business date in `APP_TIMEZONE`), unverified office count, and a 14-day daily attendance series.
+  ```json
+  {
+    "data": {
+      "business_date": "2026-12-21",
+      "groups_by_status": { "requesting": 6, "applying": 4, "accept": 11, "ended": 3 },
+      "total_groups": 24,
+      "active_groups": 11,
+      "requesting_groups": 6,
+      "total_students": 312,
+      "students_in_accept_groups": 87,
+      "present_today": 71,
+      "expected_today": 87,
+      "unverified_offices": 2,
+      "attendances_last_14_days": [
+        { "date": "2026-12-08", "present": 80, "sick": 3, "permission": 1, "total": 84 }
+      ]
+    }
+  }
+  ```

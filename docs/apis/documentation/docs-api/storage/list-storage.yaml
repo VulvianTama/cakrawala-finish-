@@ -1,0 +1,31 @@
+info:
+  name: List Storage Files
+  type: http
+  seq: 2
+  tags:
+    - storage
+
+http:
+  method: GET
+  url: "{{baseUrl}}/storage"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{teacherToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Lists storage objects (teacher only). Students receive 403. Optional `token` query carries the continuation token from the previous response (`id_next`).

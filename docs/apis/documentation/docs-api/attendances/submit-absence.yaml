@@ -1,0 +1,43 @@
+info:
+  name: Submit Absence
+  type: http
+  seq: 2
+  tags:
+    - attendances
+
+http:
+  method: POST
+  url: "{{baseUrl}}/attendances/absence"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "reason_type": "sick",
+        "reason": "Doctor advised rest while recovering from a short illness.",
+        "file_key": "absences/018d-medical-note.pdf",
+        "end_date": "2026-11-28"
+      }
+  auth:
+    type: bearer
+    token: "{{studentToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Submits one absence record per student per business date. Payload contains reason type, reason text, optional evidence, and optional `end_date`; start date/time is backend `created_at`, with no client GPS or timestamp.
+  Reason text must be at least 30 characters (enforced by schema and controller). Evidence is optional, accepts `.docx`, `.pdf`, `.png`, `.jpg`, maximum 18 MB, and must be uploaded under `absences/` first via `POST /storage/upload`. `end_date` is omitted for one day and may be at most 40 calendar days from the current business date. Absence-covered dates cannot also have attendance. Student edit/delete window is one hour from backend creation time.

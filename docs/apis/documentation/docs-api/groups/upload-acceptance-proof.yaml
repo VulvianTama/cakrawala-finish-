@@ -1,0 +1,44 @@
+info:
+  name: Upload Acceptance Proof Document
+  type: http
+  seq: 8
+  tags:
+    - groups
+
+http:
+  method: POST
+  url: "{{baseUrl}}/groups/:id/documents/acceptance"
+  params:
+    - name: id
+      value: "{{groupId}}"
+      type: path
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "file_key": "acceptance/group-018d-proof.pdf"
+      }
+  auth:
+    type: bearer
+    token: "{{studentToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Only the group creator may upload the company's acceptance document after the group reaches `applying`.
+  A successful upload transitions the group to `accept` automatically and notifies its members. Other members may view or download documents but cannot upload them.

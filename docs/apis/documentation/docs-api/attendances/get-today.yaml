@@ -1,0 +1,31 @@
+info:
+  name: Get Today's Attendance
+  type: http
+  seq: 6
+  tags:
+    - attendances
+
+http:
+  method: GET
+  url: "{{baseUrl}}/attendances/today"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{studentToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Returns the signed-in student's record for the current business date (`APP_TIMEZONE`), or an empty/null record when nothing was submitted yet. Used by /student/attendance to render "today" (already submitted vs. not yet) without assuming a client date.

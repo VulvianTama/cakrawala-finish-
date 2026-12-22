@@ -1,0 +1,31 @@
+info:
+  name: Logout All Devices
+  type: http
+  seq: 4
+  tags:
+    - auth
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/logout-all"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Invalidates all active sessions across all devices for the current user by rotating their database auth_id and revoking all outstanding tokens. Also clears the current HTTP-only cookie.

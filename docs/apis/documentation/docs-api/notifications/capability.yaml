@@ -1,0 +1,31 @@
+info:
+  name: Get Notification Capability
+  type: http
+  seq: 2
+  tags:
+    - notifications
+
+http:
+  method: GET
+  url: "{{baseUrl}}/notifications/capability"
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{studentToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Returns the authenticated user's Web Push permission/subscription state so the frontend can show the persistent "enable notifications" warning while the group lifecycle still works without push. Permission and subscription are distinct fields; never render a user as subscribed from permission alone.

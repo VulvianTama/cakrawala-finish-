@@ -1,0 +1,51 @@
+{
+  "name": "cakrawala",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "biome lint",
+    "format": "biome format --write",
+    "check": "biome check --write"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1175.0",
+    "@aws-sdk/cloudfront-signer": "^3.1172.0",
+    "@aws-sdk/s3-request-presigner": "^3.1175.0",
+    "@gravity-ui/icons": "^2.23.1",
+    "@heroui/react": "^3.2.7",
+    "@heroui/styles": "^3.2.7",
+    "@hono/zod-validator": "^0.9.1",
+    "@next/env": "^16.4.6",
+    "argon2": "^0.45.2",
+    "docxtemplater": "^3.71.1",
+    "drizzle-kit": "^0.31.11",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.20",
+    "hono-openapi": "^1.6.0",
+    "jsonwebtoken": "^9.0.3",
+    "next": "16.4.6",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.23.1",
+    "pizzip": "^3.3.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "uuid": "^14.0.3",
+    "vaul": "^1.1.2",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

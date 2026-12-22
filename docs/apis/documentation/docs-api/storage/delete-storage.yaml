@@ -1,0 +1,35 @@
+info:
+  name: Delete Storage File
+  type: http
+  seq: 4
+  tags:
+    - storage
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/storage/:key"
+  params:
+    - name: key
+      value: "attendances/018d-evidence.mp4"
+      type: path
+  headers:
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{teacherToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Deletes a stored object. Teacher only; students receive 403. Prefer domain deletion endpoints (for example attendance/absence records) so related database rows stay consistent; use this only for administrative cleanup and template management.

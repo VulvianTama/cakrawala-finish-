@@ -1,0 +1,49 @@
+info:
+  name: Update System Settings
+  type: http
+  seq: 2
+  tags:
+    - settings
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/settings/:type"
+  params:
+    - name: type
+      value: "group.rules"
+      type: path
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "content": {
+          "min_members": 2,
+          "max_members": 4
+        }
+      }
+  auth:
+    type: bearer
+    token: "{{teacherToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Updates a settings payload by type. Teacher only.
+  For `group.rules`, content must be integer `min_members`/`max_members` >= 1 with `min <= max`; invalid values return 400. Counts are total students including the group creator. Initial configured values are 2 and 4.
+  For `letter.template`, content may include `file_key` pointing to a `.docx` under `template_letters/`; when set, letter generation renders that DOCX template. Without `file_key`, the built-in letter layout is used.
+  Note: `GET /settings` does not invent `group.rules` defaults — a missing key means group creation is blocked until a teacher configures it.

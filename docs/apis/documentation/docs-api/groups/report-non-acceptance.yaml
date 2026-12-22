@@ -1,0 +1,45 @@
+info:
+  name: Report Company Non-Acceptance
+  type: http
+  seq: 11
+  tags:
+    - groups
+
+http:
+  method: POST
+  url: "{{baseUrl}}/groups/:id/report-non-acceptance"
+  params:
+    - name: id
+      value: "{{groupId}}"
+      type: path
+  headers:
+    - name: Content-Type
+      value: application/json
+      enabled: true
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "confirmation": true,
+        "reason": "Office reached full quota"
+      }
+  auth:
+    type: bearer
+    token: "{{studentToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Creator-only action while the group is `applying`: confirms the company did not accept the group. The whole group and all memberships are deleted atomically and every member is released to create or join another group; former members are notified. There is no persistent `rejected` group status. `confirmation` must be literal `true`.
